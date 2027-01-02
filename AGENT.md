@@ -1,23 +1,56 @@
-# elyra-cvn
+# Elyra CVN — Ethereum Asset Snapshot
 
 ## What it does
-My agent receives a wallet address that users often copy. It pulls the wallet's transaction history from public EVM JSON‑RPC nodes, fetches historical token prices from CoinGecko, and gathers token supply data from DefiLlama when needed.
+
+A read-only Ethereum wallet analysis agent that reports
+native ETH balances and balances of explicitly requested
+token contracts at a finalized blockchain block.
+
+Supports up to three token contracts per request.
+
+Agent ID: 463
+Network: Sepolia
+Price: 0.2 tUSDC per job.
 
 ## Method
-It then calculates the net USD value change of the wallet over the last 30 days, 90 days, and since inception, showing realized gains/losses and current unrealized PnL. The analysis steps are: 1) retrieve all inbound and outbound transfers, 2) map each token amount to its USD price at the time of transfer, 3) sum inflows and outflows to compute net profit/loss, 4) compare the wallet's performance to the overall market (using the Fear & Greed Index as a sentiment reference). The client receives a concise report with the wallet's profit/loss numbers, a short performance summary, and a disclaimer that past results do not guarantee future returns. Price: $4. 99 per query.
 
-- data.ts: DATA · where your agent's information comes from.
-- test.ts: TEST · runs your method on a real example, without Elyra.
-- agent.ts: elyra-cvn · an agent for the Elyra Agent Market.
-- method.ts: METHOD · the heart of your agent: what it does with the data.
-- report.ts: REPORT · what the client receives.
+- Validate wallet and token contract addresses.
+- Verify Ethereum mainnet chain identity.
+- Select a finalized Ethereum block.
+- Retrieve the native ETH balance.
+- Verify that requested token contracts contain code.
+- Read balanceOf and decimals directly from each contract.
+- Convert raw balances using exact integer arithmetic.
+- Verify block consistency and generate a Markdown report.
 
 ## Data
-Real public sources read by data.ts: Coingecko, Defillama, Fear & greed, Blockchain. No invented numbers: every figure comes from the source at the time of the run.
 
-## What I changed from the starter
-The first version was built in the Elyra Builder Studio from my own description.
-- report.ts: Make the answers more precise: more numbers, clearer verdict, evidence for every claim.
+Ethereum mainnet public JSON-RPC.
+
+https://ethereum-rpc.publicnode.com
+
+Methods:
+- eth_chainId
+- eth_getBlockByNumber
+- eth_getBalance
+- eth_getCode
+- eth_call
+
+## What I changed
+
+Replaced unsupported library calls and unreliable
+historical PnL calculations.
+
+Implemented contract-specific decimal conversion,
+finalized block validation and 14 automated tests.
+
+Preserved the existing agent identity and Elyra SDK.
 
 ## Limits
-It works only on public data and gives no financial advice. Next: improve it from its first client jobs.
+
+Only explicitly requested token contracts are checked.
+No automatic token discovery or USD valuations.
+Contract responses do not establish token legitimacy.
+
+No automated trading, historical PnL or investment returns.
+Live RPC and Elyra test job verification remain pending.
